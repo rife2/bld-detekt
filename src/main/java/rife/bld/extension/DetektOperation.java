@@ -50,6 +50,7 @@ import java.util.logging.Logger;
         justification = "Builder pattern intentionally exposes mutable collections"
 )
 @NullMarked
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public class DetektOperation extends AbstractProcessOperation<DetektOperation> {
 
     /**
@@ -65,6 +66,7 @@ public class DetektOperation extends AbstractProcessOperation<DetektOperation> {
     private static final String CONFIG = "config";
     private static final String INPUT = "input";
     private static final String PLUGINS = "plugins";
+    private static final List<Repository> REPOSITORIES = List.of(Repository.MAVEN_CENTRAL);
     private static final Logger logger = Logger.getLogger(DetektOperation.class.getName());
     private final List<File> classpath_ = new ArrayList<>();
     private final List<File> config_ = new ArrayList<>();
@@ -91,6 +93,7 @@ public class DetektOperation extends AbstractProcessOperation<DetektOperation> {
     private @Nullable LanguageVersion languageVersion_;
     private boolean parallel_;
     private @Nullable BaseProject project_;
+    private List<Repository> repositories_ = REPOSITORIES;
     private VersionNumber version_ = DEFAULT_VERSION;
 
     /**
@@ -140,7 +143,7 @@ public class DetektOperation extends AbstractProcessOperation<DetektOperation> {
             var sandbox = new Sandbox("bld-detekt", project_, silent());
             var pluginDir = sandbox.downloadDependencies(
                     List.of(new Dependency("dev.detekt", "detekt-cli", version_)),
-                    List.of(Repository.MAVEN_CENTRAL)
+                    repositories_
             );
 
             var jarList = IOTools.findFilesByExtensions(pluginDir, ".jar");
@@ -1434,6 +1437,38 @@ public class DetektOperation extends AbstractProcessOperation<DetektOperation> {
     public DetektOperation report(Report... reports) {
         ObjectTools.requireNotEmpty(reports, "report");
         report_.addAll(List.of(reports));
+        return this;
+    }
+
+    /**
+     * Sets the repositories to resolve the Checkstyle dependency from.
+     * <p>
+     * Defaults to {@link Repository#MAVEN_CENTRAL}.
+     *
+     * @param repositories the repositories
+     * @return this operation instance
+     * @throws NullPointerException     if {@code repositories} is {@code null} or contains {@code null} elements
+     * @throws IllegalArgumentException if {@code repositories} is empty
+     */
+    public DetektOperation repository(Collection<Repository> repositories) {
+        ObjectTools.requireNotEmpty(repositories, "repositories");
+        repositories_ = List.copyOf(repositories);
+        return this;
+    }
+
+    /**
+     * Sets the repositories to resolve the Checkstyle dependency from.
+     * <p>
+     * Defaults to {@link Repository#MAVEN_CENTRAL}.
+     *
+     * @param repositories the repositories
+     * @return this operation instance
+     * @throws NullPointerException     if {@code repositories} is {@code null} or contains {@code null} elements
+     * @throws IllegalArgumentException if {@code repositories} is empty
+     */
+    public DetektOperation repository(Repository... repositories) {
+        ObjectTools.requireNotEmpty(repositories, "repositories");
+        repositories_ = List.of(repositories);
         return this;
     }
 

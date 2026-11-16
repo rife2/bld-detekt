@@ -29,6 +29,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EmptySource;
 import org.junit.jupiter.params.provider.NullSource;
 import rife.bld.blueprints.BaseProjectBlueprint;
+import rife.bld.dependencies.Repository;
 import rife.bld.dependencies.VersionNumber;
 import rife.bld.extension.detekt.*;
 import rife.bld.operations.exceptions.ExitStatusException;
@@ -250,6 +251,76 @@ class DetektOperationTests {
             var op = new DetektOperation();
             op.configResource("foo");
             assertThat(op.configResource()).isEqualTo("foo");
+        }
+    }
+
+    @Nested
+    @DisplayName("Example Tests")
+    class ExampleTests {
+
+        @TempDir
+        private File tmpDir;
+
+        @Test
+        void exampleBaseline() throws IOException, ExitStatusException, InterruptedException {
+            var baseline = new File(tmpDir, "examples/src/test/resources/detekt-baseline.xml");
+            var op = new DetektOperation()
+                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
+                            "example", "Example"))
+                    .baseline(baseline)
+                    .createBaseline(true);
+
+            op.execute();
+            assertThat(baseline).exists();
+        }
+
+        @Test
+        void exampleReports() {
+            var html = new File(tmpDir, "report.html");
+            var checkstyle = new File(tmpDir, "report.txt");
+            var md = new File(tmpDir, "report.md");
+            var sarif = new File(tmpDir, "report.sarif");
+
+            var op = new DetektOperation()
+                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
+                            "example", "Example"))
+                    .report(new Report(ReportId.CHECKSTYLE, checkstyle.getAbsolutePath()))
+                    .report(new Report(ReportId.HTML, html.getAbsolutePath()))
+                    .report(new Report(ReportId.MARKDOWN, md.getAbsolutePath()))
+                    .report(new Report(ReportId.SARIF, sarif.getAbsolutePath()));
+
+            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
+
+            List.of(checkstyle, html, md, sarif).forEach(it -> assertThat(it).exists());
+        }
+
+        @Test
+        void examplesExecute() {
+            var op = new DetektOperation()
+                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
+                            "example", "Example"))
+                    .debug(true);
+            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
+        }
+
+        @Test
+        void examplesExecuteWithSandboxMirror() {
+            var op = new DetektOperation()
+                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
+                            "example", "Example"))
+                    .repository(Repository.GOOGLE_MAVEN_CENTRAL)
+                    .debug(true);
+            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
+        }
+
+        @Test
+        void examplesExecuteWithSandboxRepositories() {
+            var op = new DetektOperation()
+                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
+                            "example", "Example"))
+                    .repository(List.of(Repository.GOOGLE_MAVEN_CENTRAL, Repository.MAVEN_CENTRAL))
+                    .debug(true);
+            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
         }
     }
 
@@ -1069,56 +1140,6 @@ class DetektOperationTests {
                     .isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> new DetektOperation().version((VersionNumber) null))
                     .isInstanceOf(NullPointerException.class);
-        }
-    }
-
-    @Nested
-    @DisplayName("Example Tests")
-    class cdExampleTests {
-
-        @TempDir
-        private File tmpDir;
-
-        @Test
-        void exampleBaseline() throws IOException, ExitStatusException, InterruptedException {
-            var baseline = new File(tmpDir, "examples/src/test/resources/detekt-baseline.xml");
-            var op = new DetektOperation()
-                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
-                            "example", "Example"))
-                    .baseline(baseline)
-                    .createBaseline(true);
-
-            op.execute();
-            assertThat(baseline).exists();
-        }
-
-        @Test
-        void exampleReports() {
-            var html = new File(tmpDir, "report.html");
-            var checkstyle = new File(tmpDir, "report.txt");
-            var md = new File(tmpDir, "report.md");
-            var sarif = new File(tmpDir, "report.sarif");
-
-            var op = new DetektOperation()
-                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
-                            "example", "Example"))
-                    .report(new Report(ReportId.CHECKSTYLE, checkstyle.getAbsolutePath()))
-                    .report(new Report(ReportId.HTML, html.getAbsolutePath()))
-                    .report(new Report(ReportId.MARKDOWN, md.getAbsolutePath()))
-                    .report(new Report(ReportId.SARIF, sarif.getAbsolutePath()));
-
-            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
-
-            List.of(checkstyle, html, md, sarif).forEach(it -> assertThat(it).exists());
-        }
-
-        @Test
-        void examplesExecute() {
-            var op = new DetektOperation()
-                    .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
-                            "example", "Example"))
-                    .debug(true);
-            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
         }
     }
 }
