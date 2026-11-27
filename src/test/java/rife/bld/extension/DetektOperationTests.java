@@ -333,7 +333,7 @@ class DetektOperationTests {
 
         @Test
         @EnabledOnOs(OS.LINUX)
-        @SuppressWarnings("PMD.AvoidInstantiatingObjectsInLoops")
+        @SuppressWarnings({"PMD.AvoidInstantiatingObjectsInLoops", "PMD.ControlFlowInTest"})
         void checkAllParameters() throws IOException {
             var args = Files.readAllLines(Paths.get("src", "test", "resources", "detekt-args.txt"));
 
