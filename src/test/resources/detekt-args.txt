@@ -1,5 +1,6 @@
 --all-rules
 --analysis-mode
+--api-version
 --auto-correct
 --baseline
 --base-path
@@ -17,6 +18,7 @@
 --input
 --jdk-home
 --jvm-target
+--language-version
 --parallel
 --plugins
 --report

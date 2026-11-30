@@ -56,9 +56,9 @@ public class DetektOperation extends AbstractProcessOperation<DetektOperation> {
     /**
      * The default detekt version.
      * <p>
-     * Currently: 2.0.0-alpha.6
+     * Currently: 2.0.0-alpha.7
      */
-    public static final VersionNumber DEFAULT_VERSION = new VersionNumber(2, 0, 0, "alpha.6");
+    public static final VersionNumber DEFAULT_VERSION = new VersionNumber(2, 0, 0, "alpha.7");
 
     private static final String ARG_CREATE_BASELINE = "--create-baseline";
     private static final String BASELINE = "baseline";

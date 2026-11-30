@@ -31,8 +31,10 @@ import org.junit.jupiter.params.provider.NullSource;
 import rife.bld.blueprints.BaseProjectBlueprint;
 import rife.bld.dependencies.Repository;
 import rife.bld.dependencies.VersionNumber;
+import rife.bld.dependencies.exceptions.ArtifactNotFoundException;
 import rife.bld.extension.detekt.*;
 import rife.bld.operations.exceptions.ExitStatusException;
+import rife.bld.testing.CouldFail;
 import rife.bld.testing.LoggingExtension;
 
 import java.io.File;
@@ -296,31 +298,41 @@ class DetektOperationTests {
 
         @Test
         void examplesExecute() {
+            var html = new File(tmpDir, "examples.html");
             var op = new DetektOperation()
                     .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
                             "example", "Example"))
+                    .report(new Report(ReportId.HTML, html.getAbsolutePath()))
                     .debug(true);
             assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
+            assertThat(html).exists();
         }
 
         @Test
-        void examplesExecuteWithSandboxMirror() {
+        @CouldFail(withExceptions = ArtifactNotFoundException.class)
+        void examplesExecuteWithSandboxMirror() throws ExitStatusException, IOException, InterruptedException {
+            var md = new File(tmpDir, "examples.md");
             var op = new DetektOperation()
                     .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
                             "example", "Example"))
                     .repository(Repository.GOOGLE_MAVEN_CENTRAL)
+                    .report(new Report(ReportId.MARKDOWN, md.getAbsolutePath()))
                     .debug(true);
-            assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
+            op.execute();
+            assertThat(md).exists();
         }
 
         @Test
         void examplesExecuteWithSandboxRepositories() {
+            var checkstyle = new File(tmpDir, "examples.txt");
             var op = new DetektOperation()
                     .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
                             "example", "Example"))
                     .repository(List.of(Repository.GOOGLE_MAVEN_CENTRAL, Repository.MAVEN_CENTRAL))
+                    .report(new Report(ReportId.CHECKSTYLE, checkstyle.getAbsolutePath()))
                     .debug(true);
             assertThatThrownBy(op::execute).isInstanceOf(ExitStatusException.class);
+            assertThat(checkstyle).exists();
         }
     }
 
@@ -344,6 +356,7 @@ class DetektOperationTests {
                             "example", "Example"))
                     .allRules(true)
                     .analysisMode(AnalysisMode.FULL)
+                    .apiVersion(ApiVersion.V_2_5)
                     .autoCorrect(true)
                     .basePath("basePath")
                     .basePath(new File("basePath"))

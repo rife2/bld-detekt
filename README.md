@@ -73,7 +73,7 @@ Only Detekt `2.x` releases are supported:
 ```java
 new DetektOperation()
     .fromProject(this)
-    .version("2.0.0-alpha.0") // String form
+    .version("2.0.0-alpha.7") // String form
 // .version(new VersionNumber(2, 0, 0, "alpha.7"))  // VersionNumber form
     .execute();
 ```
