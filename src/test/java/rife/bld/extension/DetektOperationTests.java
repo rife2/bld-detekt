@@ -384,7 +384,7 @@ class DetektOperationTests {
                     .input(List.of(new File("input4"), new File("input5")))
                     .jdkHome("jdkHome")
                     .jvmTarget(JvmTarget.JVM_20)
-                    .languageVersion(LanguageVersion.V_1_0)
+                    .languageVersion(LanguageVersion.V_2_0)
                     .parallel(true)
                     .plugins(new File("jar1"))
                     .plugins("jar2", "jar3")
@@ -779,7 +779,7 @@ class DetektOperationTests {
                     .jdkHome("/opt/jdk")
                     .jvmTarget(JvmTarget.JVM_17)
                     .generateConfig("/tmp/gen.yml")
-                    .languageVersion(LanguageVersion.V_1_3);
+                    .languageVersion(LanguageVersion.V_2_4);
 
             var commandList = op.executeConstructProcessCommandList();
 
@@ -790,7 +790,7 @@ class DetektOperationTests {
                     "--jdk-home", "/opt/jdk",
                     "--jvm-target", "17",
                     "--generate-config", "/tmp/gen.yml",
-                    "--language-version", "1.3"
+                    "--language-version", "2.4"
             );
         }
 
@@ -838,7 +838,7 @@ class DetektOperationTests {
 
         @Test
         void apiVersionWithNullIsAllowed() {
-            var op = new DetektOperation().apiVersion(ApiVersion.V_1_0);
+            var op = new DetektOperation().apiVersion(ApiVersion.V_2_0);
             assertThatCode(() -> op.apiVersion(null)).doesNotThrowAnyException();
         }
 
@@ -1094,7 +1094,7 @@ class DetektOperationTests {
         @Test
         void languageVersionWithNullIsAllowed() {
             // languageVersion has no default -> @Nullable, null should clear it
-            var op = new DetektOperation().languageVersion(LanguageVersion.V_1_0);
+            var op = new DetektOperation().languageVersion(LanguageVersion.V_2_0);
             assertThatCode(() -> op.languageVersion(null)).doesNotThrowAnyException();
             assertThat(op.executeConstructProcessCommandList()).doesNotContain("--language-version");
         }
