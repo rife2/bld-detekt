@@ -316,6 +316,7 @@ class DetektOperationTests {
                     .fromProject(new BaseProjectBlueprint(new File("examples"), "com.example",
                             "example", "Example"))
                     .repository(Repository.GOOGLE_MAVEN_CENTRAL)
+                    .baseline("src/test/resources/detekt-baseline.xml")
                     .report(new Report(ReportId.MARKDOWN, md.getAbsolutePath()))
                     .debug(true);
             op.execute();
