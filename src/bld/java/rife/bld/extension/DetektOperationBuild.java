@@ -34,7 +34,7 @@ public class DetektOperationBuild extends Project {
     public DetektOperationBuild() {
         pkg = "rife.bld.extension";
         name = "DetektOperation";
-        version = version(2, 0, 2, "SNAPSHOT");
+        version = version(2, 0, 2);
 
         javaRelease = 17;
 
